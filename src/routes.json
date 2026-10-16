@@ -139,12 +139,24 @@
       }
     }
   ],
-  "workspaces": [
+  "workspaces2": [
     {
       "name": "post-radiology-form-workspace",
       "component": "postRadiologyForm",
-      "title": "Radiology results",
-      "type": "other-form"
+      "window": "post-radiology-form-window"
+    }
+  ],
+  "workspaceWindows2": [
+    {
+      "name": "post-radiology-form-window",
+      "group": "radiology-form-group",
+      "width": "wider"
+    }
+  ],
+  "workspaceGroups2": [
+    {
+      "name": "radiology-form-group",
+      "scopePattern": "^/radiology"
     }
   ]
 }

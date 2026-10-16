@@ -1,6 +1,5 @@
 import React, { useCallback, useState } from "react";
 import {
-  closeWorkspace,
   ExtensionSlot,
   OpenmrsDatePicker,
   ResponsiveWrapper,
@@ -9,6 +8,8 @@ import {
   useConfig,
   useDebounce,
   useSession,
+  Workspace2,
+  type Workspace2DefinitionProps,
 } from "@openmrs/esm-framework";
 import {
   Form,
@@ -50,13 +51,20 @@ const validationSchema = z.object({
 
 type PostRadiologyFormSchema = z.infer<typeof validationSchema>;
 
-type PostRadiologyFormProps = {
+type PostRadiologyFormWorkspaceProps = {
+  patient?: Order['patient'];
   order: Order;
 };
 
-const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
-  order
+const PostRadiologyForm: React.FC<Workspace2DefinitionProps<PostRadiologyFormWorkspaceProps>> = ({
+  workspaceProps,
+  closeWorkspace,
 }) => {
+  if (!workspaceProps) {
+    throw new Error("The radiology results workspace requires workspace props");
+  }
+  const { order } = workspaceProps;
+
   const abortController = useAbortController();
   const { sessionLocation } = useSession();
   const { t } = useTranslation();
@@ -122,7 +130,7 @@ const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
 
   const {
     control,
-    formState: { errors },
+    formState: { errors, isDirty },
     handleSubmit,
   } = useForm<PostRadiologyFormSchema>({
     defaultValues: {},
@@ -204,7 +212,7 @@ const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
           kind: "success",
         });
         invalidateOrders();
-        closeWorkspace('post-radiology-form-workspace');
+        closeWorkspace({ discardUnsavedChanges: true });
       });
     } catch (error) {
       showSnackbar({
@@ -222,6 +230,7 @@ const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
   };
 
   return (
+    <Workspace2 title={t("radiologyResults", "Radiology results")} hasUnsavedChanges={isDirty}>
     <Form
       onSubmit={handleSubmit(onSubmit, onError)}
       className={styles.formContainer}
@@ -291,7 +300,7 @@ const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
         </Layer>
       </Stack>
       <ButtonSet className={styles.buttonSetContainer}>
-        <Button onClick={() => closeWorkspace('post-radiology-form-workspace')} size="lg" kind="secondary">
+        <Button onClick={() => closeWorkspace()} size="lg" kind="secondary">
           {t("discard", "Discard")}
         </Button>
         <Button type="submit" size="lg" kind="primary">
@@ -299,6 +308,7 @@ const PostRadiologyForm: React.FC<PostRadiologyFormProps> = ({
         </Button>
       </ButtonSet>
     </Form>
+    </Workspace2>
   );
 };
 

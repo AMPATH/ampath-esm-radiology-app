@@ -1,7 +1,7 @@
 import React from 'react';
 import { Button } from '@carbon/react';
 import { useTranslation } from 'react-i18next';
-import { AddIcon, launchWorkspace, useConfig } from '@openmrs/esm-framework';
+import { AddIcon, launchWorkspace2, useConfig } from '@openmrs/esm-framework';
 import { type Order } from '@openmrs/esm-framework';
 import { type Config } from '../config-schema';
 import styles from './actions.scss';
@@ -15,7 +15,7 @@ const AddRadiologyRequestResultsAction: React.FC<AddRadiologyRequestResultsActio
   const { radiologyOrderTypeUuid } = useConfig<Config>();
 
   const launchTestResultsWorkspace = () => {
-    launchWorkspace('post-radiology-form-workspace', {
+    launchWorkspace2('post-radiology-form-workspace', {
       patient: order.patient,
       order
     });
